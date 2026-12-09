@@ -28,6 +28,7 @@ if [[ ! -f "$SYSCTL_FILE" ]]; then
 fi
 
 echo "=== Проверка настроек в $SYSCTL_FILE ==="
+echo "Ответ по умолчанию — ДА: нажмите Enter, чтобы применить пункт."
 echo
 
 for ENTRY in "${SETTINGS[@]}"; do
@@ -36,7 +37,7 @@ for ENTRY in "${SETTINGS[@]}"; do
 
     KEY="${LINE%%=*}"
     VALUE="${LINE#*=}"
-    KEY_ESC="${KEY//./\\.}"
+    KEY_ESC="${KEY//./\.}"
 
     echo "----------------------------------------"
     echo "Настройка: $LINE"
@@ -49,9 +50,9 @@ for ENTRY in "${SETTINGS[@]}"; do
     if [[ -z "$MATCH" ]]; then
         # Строки нет вообще
         echo "Статус: отсутствует в файле."
-        read -rp "Добавить эту настройку? [y/N]: " ANSWER
+        read -rp "Добавить эту настройку? [Y/n]: " ANSWER
         case "$ANSWER" in
-            [yY]|[yY][eE][sS])
+            ""|[yY]|[yY][eE][sS])
                 echo "$LINE" >> "$SYSCTL_FILE"
                 echo "-> Добавлено: $LINE"
                 CHANGED=1
@@ -75,9 +76,9 @@ for ENTRY in "${SETTINGS[@]}"; do
 
         echo "Статус: найдена строка $LINE_NO со значением '$CUR_VALUE' (требуется '$VALUE')."
         echo "Текущая строка: $EXISTING"
-        read -rp "Заменить значение на '$VALUE'? [y/N]: " ANSWER
+        read -rp "Заменить значение на '$VALUE'? [Y/n]: " ANSWER
         case "$ANSWER" in
-            [yY]|[yY][eE][sS])
+            ""|[yY]|[yY][eE][sS])
                 # Заменяем именно эту строку (по номеру), сохраняя остальные
                 # Используем sed с номером строки
                 sed -i "${LINE_NO}s|.*|${LINE}|" "$SYSCTL_FILE"
